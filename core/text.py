@@ -1,5 +1,6 @@
 #Text processing utilities for the core module.
 from dataclasses import dataclass
+import re
 
 def tokenize(text):
     """
@@ -13,8 +14,8 @@ def tokenize(text):
     """
     # Convert to lowercase
     text = text.lower()
-    # Remove punctuation
-    text = text.strip('.,!?;:')
+    # Replace punctuations with spaces
+    text = re.sub(r'[^\w\s]', ' ', text)
     # Split into words
     words = text.split()
     # Remove stopwords
