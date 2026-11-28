@@ -39,9 +39,13 @@ class Chunk:
     position: int
 
 
-def create_chunks(text, doc_name, chunk_size, overlap):
+def create_chunks(
+        text: str, 
+        doc_name: str, 
+        chunk_size: int = 200, 
+        overlap: int = 50) -> list[Chunk]:
     """
-    Splits the input text into chunks of specified size.
+    Splits the input text into word-based chunks of specified size with a given overlap.
     
     Args:
         text (str): The input text to split into chunks.
@@ -52,13 +56,34 @@ def create_chunks(text, doc_name, chunk_size, overlap):
     Returns:
         list: A list of Chunk objects representing the text chunks.
     """
+    
+    if chunk_size <= 0:
+        raise ValueError("chunk_size must be a positive integer.")
+    if overlap < 0:
+        raise ValueError("overlap must be a non-negative integer.")
+    if overlap >= chunk_size:
+        raise ValueError("overlap must be less than chunk_size.")
+
+    words = text.split()
     chunks = []
+    step = chunk_size - overlap
     start = 0
-    chunk_id = 0
-    while start < len(text):
-        end = min(start + chunk_size, len(text))
-        chunk_text = text[start:end]
-        chunks.append(Chunk(id=chunk_id, text=chunk_text, doc_name=doc_name, position=start))
-        chunk_id += 1
-        start += chunk_size - overlap
+
+    for start in range(0, len(words), step):
+        chunk_words = words[start:start + chunk_size]
+        if not chunk_words:
+            break
+
+        chunks.append(Chunk(
+            id=len(chunks),
+            text=' '.join(chunk_words),
+            doc_name=doc_name,
+            position=start
+            )
+        )
+
+        if start + chunk_size >= len(words):
+            break
+
     return chunks
+    
