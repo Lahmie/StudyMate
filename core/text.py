@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import re
 
+STOPWORDS = {'a', 'an', 'are', 'as', 'from', 'that', 'is', 'the', 'of', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'with', 'by'}
 def tokenize(text):
     """
     Tokenizes the input text into a list of words.
@@ -18,9 +19,7 @@ def tokenize(text):
     text = re.sub(r'[^\w\s]', ' ', text)
     # Split into words
     words = text.split()
-    # Remove stopwords
-    stopwords = {'the', 'is', 'of', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by'}
-    words = [word for word in words if word not in stopwords]
+    words = [word for word in words if word not in STOPWORDS]
     return words
 
 @dataclass
