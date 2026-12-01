@@ -13,7 +13,7 @@ def main():
         print("5. Remove document")
         print("0. Exit")
 
-        choice = input("Enter your choice: ")
+        choice = input("Enter your choice: ").strip()
 
         if choice == "1":
             print("supported file types: .pdf, .txt")
