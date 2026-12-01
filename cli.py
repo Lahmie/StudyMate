@@ -16,7 +16,9 @@ def main():
         choice = input("Enter your choice: ")
 
         if choice == "1":
-            path = input("Enter the path of the document to add: ")
+            print("supported file types: .pdf, .txt")
+            path = input("Enter the path of the document to add: \n Example: C:\\Users\\pc\\Downloads\\notes.pdf\n")
+            
             try:
                 current_doc = library.add_document(path)
                 print(f"Document '{current_doc}' added successfully.")
