@@ -2,7 +2,11 @@
 from dataclasses import dataclass
 import re
 
-STOPWORDS = {'a', 'an', 'are', 'as', 'from', 'that', 'is', 'the', 'of', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'with', 'by'}
+STOPWORDS = {'a', 'an', 'are', 'as', 'from', 'that', 'is', 'the', 'of', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'with', 'by'
+             "when", "where", "how", "what", "which", "who", "whom", "whose", "why", "if", "then", "else", "than", "too", "very",
+             "not", "no", "nor", "so", "yet", "after", "before", "while", "during", "until", "unless", "although", "though", "even", "once", "since", "because", "as", "if",
+             "about", "above", "below", "under", "over", "between", "among", "within", "without", "against", "toward", "towards", "upon", "onto", "off", "out", "into", "through", "across",
+             "all", "any", "both", "each", "few", "more"}
 def tokenize(text):
     """
     Tokenizes the input text into a list of words.
