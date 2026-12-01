@@ -46,4 +46,4 @@ def load_document(file_path) -> tuple[str, str]:
     content = content.strip()
     if not content:
         raise ValueError(f"The file {file_path} is empty or contains no extractable text.")
-    return file_name, content[:500]
+    return file_name, content
