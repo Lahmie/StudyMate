@@ -47,12 +47,11 @@ def main():
                 continue
             query = input("Enter your question: ")
             try:
-                results = library.search(query, current_doc)
-                if results:
-                    for chunk, score in results:
-                        print(f"Chunk ID: {chunk.id}, Score: {score:.4f}, Text: {chunk.text[:100]}...")
+                response = library.answer_query(query, current_doc)
+                if response:
+                    print(f"Response: {response}")
                 else:
-                    print("No relevant chunks found.")
+                    print("No relevant information found in the top chunks.")
             except KeyError as e:
                 print(e)
             except ValueError as e:
