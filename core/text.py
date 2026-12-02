@@ -1,8 +1,15 @@
+"""
+GenAI acknowledgement:
+
+Claude(Anthropic) was used as a reviewer only. It reviewed the code I wrote and pointed out bugs and possible improvements.
+All code in this file was written by me. 
+"""
+
 #Text processing utilities for the core module.
 from dataclasses import dataclass
 import re
 
-STOPWORDS = {'a', 'an', 'are', 'as', 'from', 'that', 'is', 'the', 'of', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'with', 'by'
+STOPWORDS = {'a', 'an', 'are', 'as', 'from', 'that', 'is', 'the', 'of', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'with', 'by',
              "when", "where", "how", "what", "which", "who", "whom", "whose", "why", "if", "then", "else", "than", "too", "very",
              "not", "no", "nor", "so", "yet", "after", "before", "while", "during", "until", "unless", "although", "though", "even", "once", "since", "because", "as", "if",
              "about", "above", "below", "under", "over", "between", "among", "within", "without", "against", "toward", "towards", "upon", "onto", "off", "out", "into", "through", "across",
@@ -22,7 +29,7 @@ def tokenize(text):
     # Replace punctuations with spaces
     text = re.sub(r'[^\w\s]', ' ', text)
     # Split into words
-    words = text.split()
+    words = text.split(" ")
     words = [word for word in words if len(word) > 1 and word not in STOPWORDS]
     return words
 
