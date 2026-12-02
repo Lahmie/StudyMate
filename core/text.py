@@ -23,7 +23,7 @@ def tokenize(text):
     text = re.sub(r'[^\w\s]', ' ', text)
     # Split into words
     words = text.split()
-    words = [word for word in words if word not in STOPWORDS]
+    words = [word for word in words if len(word) > 1 and word not in STOPWORDS]
     return words
 
 @dataclass
@@ -46,8 +46,8 @@ class Chunk:
 def create_chunks(
         text: str, 
         doc_name: str, 
-        chunk_size: int = 200, 
-        overlap: int = 50) -> list[Chunk]:
+        chunk_size: int = 80, 
+        overlap: int = 20) -> list[Chunk]:
     """
     Splits the input text into word-based chunks of specified size with a given overlap.
     
