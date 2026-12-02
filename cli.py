@@ -1,5 +1,41 @@
 from core.library import Library
 
+def select_document(library, auto_select=False):
+    """
+    Allows the user to select a document from the library.
+    
+    Args:
+        library (Library): The Library instance containing documents.
+        auto_select (bool): If True, automatically selects the first document if available.
+        
+    Returns:
+        str: The name of the selected document or None if no document is selected.
+    """
+    documents = library.list_documents()
+    if not documents:
+        print("No documents available in the library.")
+        return None
+
+    if auto_select and len(documents) == 1:
+        return documents[0][0]  # Automatically select the first document
+
+    print("Available documents:")
+    for idx, (name, chunk_count) in enumerate(documents, start=1):
+        print(f"{idx}. {name} ({chunk_count} chunks)")
+
+    while True:
+        choice = input("Enter the number of the document to select (or 'q' to cancel): ").strip()
+        if choice.lower() == 'q':
+            return None
+        try:
+            index = int(choice) - 1
+            if 0 <= index < len(documents):
+                return documents[index][0]
+            else:
+                print("Invalid selection. Please try again.")
+        except ValueError:
+            print("Invalid input. Please enter a number or 'q' to cancel.")
+
 def main():
     library = Library()
     current_doc = None
@@ -34,12 +70,12 @@ def main():
                 print("No documents in the library.")
 
         elif choice == "3":
-            doc_name = input("Enter the name of the document to select: ")
-            if doc_name in library.documents:
+            doc_name = select_document(library, auto_select=True)
+            if doc_name:
                 current_doc = doc_name
                 print(f"Document '{current_doc}' selected.")
             else:
-                print(f"No document found with the name '{doc_name}'.")
+                print(f"No document selected.")
 
         elif choice == "4":
             if not current_doc:
@@ -58,12 +94,13 @@ def main():
                 print(e)
 
         elif choice == "5":
-            doc_name = input("Enter the name of the document to remove: ")
+            if not current_doc:
+                print("No document selected. Please select a document first.")
+                continue
             try:
-                library.remove_document(doc_name)
-                if current_doc == doc_name:
-                    current_doc = None
-                print(f"Document '{doc_name}' removed successfully.")
+                library.remove_document(current_doc)
+                current_doc = None
+                print(f"Document '{current_doc}' removed successfully.")
             except KeyError as e:
                 print(e)
 
