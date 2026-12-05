@@ -1,3 +1,9 @@
+"""
+GenAI acknowledgement:
+
+Claude(Anthropic) was used as a reviewer. It reviewed the code I wrote and pointed out bugs and possible improvements.
+I wrote, adapted and tested all code in this file myself. 
+"""
 from core.library import Library
 
 def select_document(library, auto_select=False):
@@ -54,7 +60,9 @@ def main():
         if choice == "1":
             print("supported file types: .pdf, .txt")
             path = input("Enter the path of the document to add: \n Example: C:\\Users\\pc\\Downloads\\notes.pdf\n").strip().strip('"')  # Remove any surrounding quotes
-            
+            if not path:
+                print("Cancelled adding document. No path provided.")
+                continue
             try:
                 current_doc = library.add_document(path)
                 print(f"Document '{current_doc}' added successfully.")
@@ -82,27 +90,39 @@ def main():
                 print("No document selected. Please select a document first.")
                 continue
             query = input("Enter your question: ")
-            try:
-                response = library.answer_query(query, current_doc)
-                if response:
-                    print(f"Response: {response}")
-                else:
-                    print("No relevant information found in the top chunks.")
-            except KeyError as e:
-                print(e)
-            except ValueError as e:
-                print(e)
-
-        elif choice == "5":
-            if not current_doc:
-                print("No document selected. Please select a document first.")
+            if not query.strip():
+                print("Query cannot be empty. Please enter a valid question.")
                 continue
             try:
-                library.remove_document(current_doc)
-                current_doc = None
-                print(f"Document '{current_doc}' removed successfully.")
-            except KeyError as e:
+                response = library.answer_query(query, current_doc)
+
+            except (KeyError, ValueError) as e:
                 print(e)
+                continue
+
+            if response:
+                for sentence, chunk in response:
+                    print(f"\nAnswer:{sentence}")
+                    print(f"Source: {chunk.doc_name}, Chunk ID: {chunk.id}, Position: {chunk.position}")
+            else:
+                print("No relevant information found in the document.")
+            
+
+        elif choice == "5":
+            doc_name = select_document(library, auto_select=True)
+            if not doc_name:
+                print("No document selected. Removal canceled.")
+                continue
+            if input(f"Are you sure you want to remove '{doc_name}'? (y/n): ").strip().lower() != 'y':
+                print("Document removal canceled.")
+                continue
+            library.remove_document(doc_name)
+            print(f"Document '{doc_name}' removed successfully.")
+
+            if current_doc == doc_name:
+                current_doc = None
+                print("Current document selection cleared.")
+                
 
         elif choice == "0":
             print("Exiting StudyMate.")
@@ -112,4 +132,7 @@ def main():
             print("Invalid choice. Please try again.")
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (KeyboardInterrupt, EOFError):
+        print("\nExiting StudyMate.")
