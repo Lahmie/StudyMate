@@ -1,8 +1,8 @@
 """
 GenAI acknowledgement:
 
-Claude(Anthropic) was used as a reviewer only. It reviewed the code I wrote and pointed out bugs and possible improvements.
-All code in this file was written by me. 
+Claude(Anthropic) was used as a reviewer. It reviewed the code I wrote and pointed out bugs and possible improvements.
+I wrote, adapted and tested all code in this file myself. 
 """
 
 #Text processing utilities for the core module.
@@ -11,7 +11,7 @@ import re
 
 STOPWORDS = {'a', 'an', 'are', 'as', 'from', 'that', 'is', 'the', 'of', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'with', 'by',
              "when", "where", "how", "what", "which", "who", "whom", "whose", "why", "if", "then", "else", "than", "too", "very",
-             "not", "no", "nor", "so", "yet", "after", "before", "while", "during", "until", "unless", "although", "though", "even", "once", "since", "because", "as", "if",
+             "not", "no", "nor", "so", "yet", "after", "before", "while", "during", "until", "unless", "although", "though", "even", "once", "since", "because",
              "about", "above", "below", "under", "over", "between", "among", "within", "without", "against", "toward", "towards", "upon", "onto", "off", "out", "into", "through", "across",
              "all", "any", "both", "each", "few", "more"}
 def tokenize(text):
@@ -29,7 +29,7 @@ def tokenize(text):
     # Replace punctuations with spaces
     text = re.sub(r'[^\w\s]', ' ', text)
     # Split into words
-    words = text.split(" ")
+    words = text.split()
     words = [word for word in words if len(word) > 1 and word not in STOPWORDS]
     return words
 
@@ -75,7 +75,7 @@ def create_chunks(
     if overlap >= chunk_size:
         raise ValueError("overlap must be less than chunk_size.")
 
-    words = text.split()
+    words = [w for w in text.split(" ") if w]  #Split on spaces and remove empty strings
     chunks = []
     step = chunk_size - overlap
     start = 0
