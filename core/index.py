@@ -1,4 +1,10 @@
-#Search using inverted index + bm25 ranking, top-k reuslts using heapq
+"""
+GenAI acknowledgement:
+
+Claude(Anthropic) was used as a reviewer. It reviewed the code I wrote and pointed out bugs and possible improvements.
+I wrote, adapted and tested all code in this file myself. 
+"""
+
 from collections import Counter
 from core.text import Chunk, tokenize
 import math
@@ -93,6 +99,3 @@ class BM25Index:
         top_results = heapq.nlargest(top_k, scores.items(), key=lambda x: x[1])
         return [(self.chunks[chunk_id], score) for chunk_id, score in top_results]
     
-# search = BM25Index()
-# search.build_index([Chunk(id=1, text="Hello world", doc_name="doc1", position=0)])
-# print(search.bm25_score("Hello"))
