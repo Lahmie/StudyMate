@@ -1,4 +1,46 @@
+"""
+GenAI acknowledgement:
+
+Claude(Anthropic) was used as a reviewer. It reviewed the code I wrote and pointed out bugs and possible improvements.
+I wrote, adapted and tested all code in this file myself. 
+"""
 from core.library import Library
+
+def select_document(library, auto_select=False):
+    """
+    Allows the user to select a document from the library.
+    
+    Args:
+        library (Library): The Library instance containing documents.
+        auto_select (bool): If True, automatically selects the first document if available.
+        
+    Returns:
+        str: The name of the selected document or None if no document is selected.
+    """
+    documents = library.list_documents()
+    if not documents:
+        print("No documents available in the library.")
+        return None
+
+    if auto_select and len(documents) == 1:
+        return documents[0][0]  # Automatically select the first document
+
+    print("Available documents:")
+    for idx, (name, chunk_count) in enumerate(documents, start=1):
+        print(f"{idx}. {name} ({chunk_count} chunks)")
+
+    while True:
+        choice = input("Enter the number of the document to select (or 'q' to cancel): ").strip()
+        if choice.lower() == 'q':
+            return None
+        try:
+            index = int(choice) - 1
+            if 0 <= index < len(documents):
+                return documents[index][0]
+            else:
+                print("Invalid selection. Please try again.")
+        except ValueError:
+            print("Invalid input. Please enter a number or 'q' to cancel.")
 
 def main():
     library = Library()
@@ -18,7 +60,9 @@ def main():
         if choice == "1":
             print("supported file types: .pdf, .txt")
             path = input("Enter the path of the document to add: \n Example: C:\\Users\\pc\\Downloads\\notes.pdf\n").strip().strip('"')  # Remove any surrounding quotes
-            
+            if not path:
+                print("Cancelled adding document. No path provided.")
+                continue
             try:
                 current_doc = library.add_document(path)
                 print(f"Document '{current_doc}' added successfully.")
@@ -34,39 +78,51 @@ def main():
                 print("No documents in the library.")
 
         elif choice == "3":
-            doc_name = input("Enter the name of the document to select: ")
-            if doc_name in library.documents:
+            doc_name = select_document(library, auto_select=True)
+            if doc_name:
                 current_doc = doc_name
                 print(f"Document '{current_doc}' selected.")
             else:
-                print(f"No document found with the name '{doc_name}'.")
+                print(f"No document selected.")
 
         elif choice == "4":
             if not current_doc:
                 print("No document selected. Please select a document first.")
                 continue
             query = input("Enter your question: ")
+            if not query.strip():
+                print("Query cannot be empty. Please enter a valid question.")
+                continue
             try:
-                results = library.search(query, current_doc)
-                if results:
-                    for chunk, score in results:
-                        print(f"Chunk ID: {chunk.id}, Score: {score:.4f}, Text: {chunk.text[:100]}...")
-                else:
-                    print("No relevant chunks found.")
-            except KeyError as e:
+                response = library.answer_query(query, current_doc)
+
+            except (KeyError, ValueError) as e:
                 print(e)
-            except ValueError as e:
-                print(e)
+                continue
+
+            if response:
+                for sentence, chunk in response:
+                    print(f"\nAnswer:{sentence}")
+                    print(f"Source: {chunk.doc_name}, Chunk ID: {chunk.id}, Position: {chunk.position}")
+            else:
+                print("No relevant information found in the document.")
+            
 
         elif choice == "5":
-            doc_name = input("Enter the name of the document to remove: ")
-            try:
-                library.remove_document(doc_name)
-                if current_doc == doc_name:
-                    current_doc = None
-                print(f"Document '{doc_name}' removed successfully.")
-            except KeyError as e:
-                print(e)
+            doc_name = select_document(library, auto_select=True)
+            if not doc_name:
+                print("No document selected. Removal canceled.")
+                continue
+            if input(f"Are you sure you want to remove '{doc_name}'? (y/n): ").strip().lower() != 'y':
+                print("Document removal canceled.")
+                continue
+            library.remove_document(doc_name)
+            print(f"Document '{doc_name}' removed successfully.")
+
+            if current_doc == doc_name:
+                current_doc = None
+                print("Current document selection cleared.")
+                
 
         elif choice == "0":
             print("Exiting StudyMate.")
@@ -76,4 +132,7 @@ def main():
             print("Invalid choice. Please try again.")
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (KeyboardInterrupt, EOFError):
+        print("\nExiting StudyMate.")

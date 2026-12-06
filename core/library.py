@@ -1,6 +1,14 @@
+"""
+GenAI acknowledgement:
+
+Claude(Anthropic) was used as a reviewer. It reviewed the code I wrote and pointed out bugs and possible improvements.
+I wrote, adapted and tested all code in this file myself. 
+"""
+
 from core.index import BM25Index
 from core.text import Chunk, create_chunks
 from core.loader import load_document
+from core.response import generate_response
 
 
 class Library:
@@ -80,3 +88,25 @@ class Library:
             raise KeyError(f"No document found with the name '{doc_name}'.")
 
         return self.documents[doc_name].search(query, top_k=k)
+
+    def answer_query(self, query: str, doc_name: str, n_sentences: int = 1, top_k: int = 5) -> list[tuple[str, Chunk]]:
+        """
+        Answers a query based on the query and the top relevant chunks from the specified document.
+
+        Args:
+            query (str): The search query.
+            doc_name (str): The name of the document to search within.
+            n_sentences (int): The number of top relevant chunks to consider for generating the response.
+            top_k (int): The number of top results to return from the search.
+        Raises:
+            KeyError: If the library is empty and no documents have been added or document name is not found.
+            ValueError: If n_sentences or top_k is less than 1.
+        Returns:
+            list[tuple[str, Chunk]]: Up to n_sentences that are most relevant to the query based on the BM25 scores of the chunks, along with their corresponding Chunk objects. Empty list if no relevant sentences are found.
+        """
+        if doc_name not in self.documents:
+            raise KeyError(f"No document found with the name '{doc_name}'. Please add the document before querying.")
+
+        index = self.documents[doc_name]
+        chunks_with_scores = index.search(query, top_k=top_k)
+        return generate_response(query, chunks_with_scores, index, n=n_sentences)
