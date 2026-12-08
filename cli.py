@@ -5,6 +5,7 @@ Claude(Anthropic) was used as a reviewer. It reviewed the code I wrote and point
 I wrote, adapted and tested all code in this file myself. 
 """
 from core.library import Library
+from core.storage import load_library, save_library
 
 def select_document(library, auto_select=False):
     """
@@ -43,7 +44,11 @@ def select_document(library, auto_select=False):
             print("Invalid input. Please enter a number or 'q' to cancel.")
 
 def main():
-    library = Library()
+    try:
+        library = load_library()
+    except ValueError as e:
+        print(f"Error loading library: {e}")
+        library = Library()
     current_doc = None
 
     while True:
@@ -66,6 +71,7 @@ def main():
             try:
                 current_doc = library.add_document(path)
                 print(f"Document '{current_doc}' added successfully.")
+                save_library(library)
             except (FileNotFoundError, ValueError) as e:
                 print(e)
 
@@ -117,6 +123,7 @@ def main():
                 print("Document removal canceled.")
                 continue
             library.remove_document(doc_name)
+            save_library(library)
             print(f"Document '{doc_name}' removed successfully.")
 
             if current_doc == doc_name:

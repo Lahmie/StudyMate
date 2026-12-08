@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, scrolledtext
 from core.library import Library
+from core.storage import load_library, save_library
 
 class StudyMateGUI:
     def __init__(self, root):
@@ -8,9 +9,12 @@ class StudyMateGUI:
         self.root.title("StudyMate")
         self.root.geometry("950x580")
         self.root.minsize(720, 420)
-        self.library = Library()
         self.current_doc = None
-        
+        try:
+            self.library = load_library()
+        except ValueError as e:
+            messagebox.showerror("Error", f"Error loading library: {e}")
+            self.library = Library()
 
         # Create the main frame first, then add the left and right frames inside it.
         self.main_frame = ttk.Frame(root, padding="10")
@@ -42,7 +46,7 @@ class StudyMateGUI:
             self.refresh_documents()
             messagebox.showerror("Error", str(e))
             return
-
+        save_library(self.library)
         self.refresh_documents()
         self.status_label.config(text=f"Status: Document '{path}' added successfully.")
 
@@ -59,6 +63,7 @@ class StudyMateGUI:
             messagebox.showerror("Error", e.args[0])
             return
 
+        save_library(self.library)
         self.current_doc = None
         self.refresh_documents()
         self.clear_answer()
