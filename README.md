@@ -145,7 +145,7 @@ StudyMate/
 
 ## Acknowledgements
 
-Generative AI was used during development, as recorded in the GenAI acknowledgement at the top of each code file.
+Generative AI was used during development as a reviewer, as recorded in the GenAI acknowledgement at the top of each code file.
 
 - **Claude (Anthropic):** code reviewer
 - **GPT-4:** improved docstrings in the `core` modules.

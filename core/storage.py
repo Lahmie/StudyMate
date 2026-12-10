@@ -1,3 +1,10 @@
+"""
+GenAI acknowledgement:
+
+Claude(Anthropic) was used as a reviewer. It reviewed the code I wrote and pointed out bugs and possible improvements.
+
+GPT-4 was used to improve the docstrings for the functions in this file.
+"""
 import os
 import json
 from dataclasses import asdict
