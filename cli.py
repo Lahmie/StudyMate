@@ -48,6 +48,7 @@ def main():
         library = load_library()
     except ValueError as e:
         print(f"Error loading library: {e}")
+        print("Starting with an empty library.")
         library = Library()
     current_doc = None
 
