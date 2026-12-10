@@ -2,7 +2,8 @@
 GenAI acknowledgement:
 
 Claude(Anthropic) was used as a reviewer. It reviewed the code I wrote and pointed out bugs and possible improvements.
-I wrote, adapted and tested all code in this file myself. 
+
+GPT-4 was used to improve the docstrings for the functions in this file.
 """
 
 from core.index import BM25Index

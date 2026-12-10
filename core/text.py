@@ -2,7 +2,8 @@
 GenAI acknowledgement:
 
 Claude(Anthropic) was used as a reviewer. It reviewed the code I wrote and pointed out bugs and possible improvements.
-I wrote, adapted and tested all code in this file myself. 
+
+GPT-4 was used to improve the docstrings for the functions in this file.
 """
 
 #Text processing utilities for the core module.
@@ -13,7 +14,7 @@ STOPWORDS = {'a', 'an', 'are', 'as', 'from', 'that', 'is', 'the', 'of', 'and', '
              "when", "where", "how", "what", "which", "who", "whom", "whose", "why", "if", "then", "else", "than", "too", "very",
              "not", "no", "nor", "so", "yet", "after", "before", "while", "during", "until", "unless", "although", "though", "even", "once", "since", "because",
              "about", "above", "below", "under", "over", "between", "among", "within", "without", "against", "toward", "towards", "upon", "onto", "off", "out", "into", "through", "across",
-             "all", "any", "both", "each", "few", "more"}
+             "all", "any", "both", "each", "few", "more", "this", "that", "these", "those", "such", "some", "most", "many", "several", "like"}
 def tokenize(text):
     """
     Tokenizes the input text into a list of words.
