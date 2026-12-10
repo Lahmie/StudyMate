@@ -30,7 +30,7 @@ def load_document(file_path) -> tuple[str, str]:
         raise ValueError(f"The file {file_path} does not exist or is not a file.")
     
     #The file extension is a supported type
-    path, file_extension = os.path.splitext(file_path)
+    file_extension = os.path.splitext(file_path)[1].lower()
     file_name = os.path.basename(file_path)
     
     if file_extension == '.txt':

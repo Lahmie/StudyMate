@@ -1,1 +1,4 @@
 pypdf
+
+#development dependencies#
+pytest
