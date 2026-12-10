@@ -31,9 +31,19 @@ def test_missing_file_gives_empty_library(tmp_path):
     assert isinstance(loaded, Library)
     assert loaded.documents == {}
 
-#Invalid
+#Invalid: malformed JSON is rejected and moved to a backup instead of being overwritten
 def test_corrupted_json(tmp_path):
     path = tmp_path / "library.json"
     path.write_text("{malformed_json: true,}", encoding="utf-8")
     with pytest.raises(ValueError, match="Saved library is corrupted"):
         load_library(str(path))
+    assert not path.exists()
+    assert (tmp_path / "library.json.bak").read_text(encoding="utf-8") == "{malformed_json: true,}"
+
+#Invalid: valid JSON with the wrong structure is treated as corrupted, not a crash
+def test_wrong_structure_json(tmp_path):
+    path = tmp_path / "library.json"
+    path.write_text('{"a.txt": [{"bad": 1}]}', encoding="utf-8")
+    with pytest.raises(ValueError, match="Saved library is corrupted"):
+        load_library(str(path))
+    assert (tmp_path / "library.json.bak").exists()

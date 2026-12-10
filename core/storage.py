@@ -40,7 +40,10 @@ def load_library(path=DEFAULT_STORAGE_PATH):
             path (str): The file path from where the library will be loaded.
         
         Returns:
-            dict: The loaded library.
+            dict: The loaded library or an empty library if the file doesn't exist.
+
+        Raises:
+            ValueError: If the saved library is corrupted.
         """
         library = Library()
         if not os.path.exists(path):
@@ -49,16 +52,24 @@ def load_library(path=DEFAULT_STORAGE_PATH):
         try:
             with open(path, 'r', encoding='utf-8') as f:
                 data = json.load(f)
-        except (json.JSONDecodeError, KeyError, TypeError) as e:
-            raise ValueError("Saved library is corrupted") from e
+        
+            # Rebuilding happens inside the try so that valid JSON with the wrong
+            # structure (e.g. {"a.txt": [{"bad": 1}]}) is reported as corrupted too.
+            for name, chunk_dicts in data.items():
+                chunks = [Chunk(**d) for d in chunk_dicts]
+                index = BM25Index()
+                index.build_index(chunks)
+                library.documents[name] = index
 
+        except (json.JSONDecodeError, UnicodeDecodeError,
+                KeyError, TypeError, AttributeError) as e:
+            backup_path = path + ".bak"
+            os.replace(path, backup_path)  # Keep the bad file instead of letting a later save overwrite it
+            raise ValueError(
+                f"Saved library is corrupted. It was moved to {backup_path}"
+            ) from e
 
-        for name, chunk_dicts in data.items():
-            chunks = [Chunk(**d) for d in chunk_dicts]
-            index = BM25Index()
-            index.build_index(chunks)
-            library.documents[name] = index
-        return library
+        return library  
     
 
 

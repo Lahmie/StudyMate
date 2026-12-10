@@ -13,7 +13,7 @@ class StudyMateGUI:
         try:
             self.library = load_library()
         except ValueError as e:
-            messagebox.showerror("Error", f"Error loading library: {e}")
+            messagebox.showerror("Error", f"Error loading library: {e}\n\nStarting with an empty library.")
             self.library = Library()
 
         # Create the main frame first, then add the left and right frames inside it.
