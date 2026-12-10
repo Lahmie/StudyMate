@@ -1,3 +1,10 @@
+"""
+GenAI acknowledgement:
+
+Claude(Anthropic) was used as a reviewer. It reviewed the code I wrote and pointed out bugs and possible improvements.
+
+GPT-4 was used to improve the docstrings for the functions in this file.
+"""
 #upload utilities for loading and processing supported files
 import os
 from pypdf import PdfReader
